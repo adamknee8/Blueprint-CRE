@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRE Blueprint — $0 to $1B</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── SETUP: paste your Firebase URL below ─── */
+/* Find FIREBASE_URL in the script at the bottom */
+
+:root{
+--bg:#0e0f11;--bg2:#15171a;--bg3:#1c1e22;--bg4:#242629;
+--border:#2a2d32;--border2:#363a40;
+--t1:#f0f1f3;--t2:#9ba0a8;--t3:#5a5f68;
+--blue:#3b82f6;--blue-d:#1e40af;--blue-bg:rgba(59,130,246,.1);
+--green:#22c55e;--green-bg:rgba(34,197,94,.1);
+--amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);
+--red:#ef4444;--red-bg:rgba(239,68,68,.1);
+--purple:#a78bfa;--purple-bg:rgba(167,139,250,.1);
+--r:10px;--rs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;font-size:14px;line-height:1.6}
+a{color:var(--blue);text-decoration:none}
+
+/* NAV */
+#nav{position:sticky;top:0;z-index:100;background:rgba(14,15,17,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:stretch;gap:0;overflow-x:auto}
+.ntb{padding:14px 16px;font-size:13px;font-weight:500;color:var(--t3);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s}
+.ntb:hover{color:var(--t2)}
+.ntb.on{color:var(--blue);border-bottom-color:var(--blue)}
+#hdr{padding:20px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+#hdr-l h1{font-size:22px;font-weight:600;letter-spacing:-.3px}
+#hdr-l p{font-size:12px;color:var(--t3);margin-top:2px;font-family:'DM Mono',monospace}
+#sync-badge{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--t3);font-family:'DM Mono',monospace}
+#sync-badge.ok{color:var(--green);border-color:rgba(34,197,94,.3)}
+#sync-badge.err{color:var(--red);border-color:rgba(239,68,68,.3)}
+
+/* MAIN */
+#ct{padding:0 20px 40px;max-width:860px;margin:0 auto}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:10px}
+.card.hov{cursor:pointer;transition:border-color .15s}
+.card.hov:hover{border-color:var(--border2)}
+.card.done-c{background:rgba(34,197,94,.05);border-color:rgba(34,197,94,.2)}
+
+/* PHASE TABS */
+.ph-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ph-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--t3);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.ph-btn:hover{border-color:var(--border2);color:var(--t2)}
+.ph-btn.on{background:var(--blue-bg);color:var(--blue);border-color:rgba(59,130,246,.4)}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;font-family:'DM Mono',monospace;white-space:nowrap}
+.b-done{background:var(--green-bg);color:var(--green)}
+.b-now{background:var(--red-bg);color:var(--red)}
+.b-cash{background:var(--green-bg);color:var(--green)}
+.b-week{background:var(--amber-bg);color:var(--amber)}
+.b-mo{background:var(--bg4);color:var(--t3)}
+.b-adv{background:var(--purple-bg);color:var(--purple)}
+.b-phase{background:var(--bg4);color:var(--t3)}
+
+/* INFO BOXES */
+.ibox{border-radius:var(--rs);padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.ibox.blue{background:var(--blue-bg);color:#93c5fd;border:1px solid rgba(59,130,246,.2)}
+.ibox.amber{background:var(--amber-bg);color:#fcd34d;border:1px solid rgba(245,158,11,.2)}
+.ibox.green{background:var(--green-bg);color:#86efac;border:1px solid rgba(34,197,94,.2)}
+.ibox.red{background:var(--red-bg);color:#fca5a5;border:1px solid rgba(239,68,68,.2)}
+.ibox.muted{background:var(--bg3);color:var(--t2);border:1px solid var(--border)}
+
+/* LABELS */
+.lbl{font-size:10px;font-weight:600;letter-spacing:.8px;color:var(--t3);margin-bottom:6px;text-transform:uppercase;font-family:'DM Mono',monospace}
+
+/* STEP */
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;padding:10px 12px;background:var(--bg3);border-radius:var(--rs)}
+.sn{min-width:20px;height:20px;border-radius:50%;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+
+/* PROGRESS BAR */
+.rm-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rm-t{font-size:11px;color:var(--t3);width:64px;flex-shrink:0;font-family:'DM Mono',monospace}
+.rm-bar{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.rm-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:2px}
+.rm-aum{font-size:12px;font-weight:600;color:var(--t1);width:52px;flex-shrink:0}
+.rm-l{font-size:11px;color:var(--t3)}
+
+/* CHECKBOX */
+input[type=checkbox]{cursor:pointer;width:15px;height:15px;accent-color:var(--green);flex-shrink:0}
+
+/* EXPAND BTN */
+.xbtn{font-size:12px;color:var(--blue);cursor:pointer;background:none;border:none;padding:4px 0;margin-top:8px;font-family:'DM Sans',sans-serif}
+
+/* TASK */
+.task-dot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;transition:all .2s}
+.task-dot.on{background:var(--green);border-color:var(--green);color:#fff}
+
+/* STAT CARDS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:12px 14px}
+.stat-n{font-size:22px;font-weight:600;font-family:'DM Mono',monospace}
+.stat-l{font-size:11px;color:var(--t3);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div id="hdr-l">
+    <h1>CRE Master Blueprint</h1>
+    <p>$0 → $1B · MI / IN / OH · Real-time shared workspace</p>
+  </div>
+  <div id="sync-badge">connecting...</div>
+</div>
+
+<div id="nav">
+  <button class="ntb on" onclick="sw('blueprint')">Blueprint</button>
+  <button class="ntb" onclick="sw('daily')">Daily workflow</button>
+  <button class="ntb" onclick="sw('build')">Build list</button>
+  <button class="ntb" onclick="sw('agents')">AI agents</button>
+  <button class="ntb" onclick="sw('tactics')">Niche tactics</button>
+  <button class="ntb" onclick="sw('learn')">What to learn</button>
+</div>
+
+<div id="ct"></div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// ════════════════════════════════════════════════
+// STEP 1: PASTE YOUR FIREBASE DATABASE URL BELOW
+// Get it from: console.firebase.google.com
+// Project → Realtime Database → copy the URL
+// It looks like: https://your-project-name-default-rtdb.firebaseio.com
+// ════════════════════════════════════════════════
+const FIREBASE_URL = "YOUR_FIREBASE_URL";
+// ════════════════════════════════════════════════
+
+let db = null;
+let fbOk = false;
+
+function initFB(){
+  if(!FIREBASE_URL || FIREBASE_URL==="YOUR_FIREBASE_URL"){
+    setSS("offline — no Firebase URL","err");
+    return;
+  }
+  try{
+    const app = firebase.initializeApp({databaseURL:FIREBASE_URL});
+    db = firebase.database(app);
+    db.ref(".info/connected").on("value",snap=>{
+      if(snap.val()){setSS("live — synced","ok");fbOk=true;}
+      else{setSS("reconnecting...","");}
+    });
+    // listen for remote state changes
+    db.ref("state").on("value",snap=>{
+      const d=snap.val()||{};
+      if(d.builds) S.cb={...S.cb,...d.builds};
+      if(d.daily) S.cd={...S.cd,...d.daily};
+      render();
+    });
+  }catch(e){setSS("Firebase error — check URL","err");}
+}
+
+function setSS(msg,cls){
+  const el=document.getElementById("sync-badge");
+  el.textContent=msg;el.className="";
+  if(cls)el.classList.add(cls);
+}
+
+function fbSet(path,val){
+  if(!db||!fbOk)return;
+  db.ref("state/"+path).set(val);
+}
+
+// ─── ALL DATA ──────────────────────────────────
+const PH=[
+{lb:"P0",nm:"Survive & generate cash",tm:"Now → Day 90",aum:"$0",
+goal:"Cover your $700/month overhead now. Generate $3K–$10K/month selling CoStar market reports and consulting. Build every deal sourcing and capital system so when the right deal appears you move in 48 hours — not 2 weeks.",
+mind:"Zero deals, zero track record. You cannot raise a fund or fake your way to institutional capital. What you CAN do: build systems no one your age is building, become the person who knows these markets cold, and make yourself deeply useful to people doing deals at scale. One real action beats 100 hours of planning.",
+ms:["Sell first CoStar market report ($500–$1,500 to a lender or RE attorney)","Get Matt's verbal co-GP commitment confirmed","30+ active broker contacts in FUB with weekly touchpoints","Submit 20 clean underwritten LOIs — establishes you as serious","3 HNW LP prospects you've had real conversations with"],
+inc:["CoStar market reports: $500–$1,500 each — 2–4/week once system is running","Market consulting (feasibility studies, comp packages): $250–$3,000","Target run rate: $3K–$8K/month by Day 60"],
+risk:["More than 30 min/day learning instead of doing — set a hard timer","Chasing 10 deals at once without depth — 3–5 in underwriting max","Burning Matt's goodwill with half-baked deals — only fully underwritten packages","Not building the investor pipeline now — needs to be warm before you have a deal"],
+unlock:"Phase 1 unlocks when: (1) $3K+/month consistent income, (2) Matt's explicit co-GP commitment, (3) real deal in active underwriting with LP conversations running simultaneously.",
+daily:[
+{t:"8–9 AM",l:"CoStar deal hunt",d:"Search new 5–50 unit listings MI/IN/OH. Flag price reductions, high DOM, anything under $2M. Quick cap rate screen — does it hit 7%+ at ask? Add anything that passes to underwriting queue."},
+{t:"9–10 AM",l:"LOI & broker follow-up",d:"Open FUB broker pipeline. Every open LOI gets a touchpoint today. Cold email 3 brokers not contacted this week. Log every response."},
+{t:"10–11 AM",l:"CoStar report work",d:"Produce a paid report ($500–$1,500) OR build your Macomb County template if not done. This is your cash-now activity — treat it with the same urgency as a job."},
+{t:"11–12 PM",l:"Outreach block",d:"5 broker emails written by Claude. 3 HNW LinkedIn connection requests — not pitching, just connecting. Add every new contact to FUB investor pipeline immediately."},
+{t:"1–2:30 PM",l:"Deep underwrite flagged deals",d:"Full model on anything that passed the morning screen. T-12 normalization, rent comps, 3 financing scenarios. Know every number cold before Matt or any LP sees it."},
+{t:"2:30–3:30 PM",l:"HNW list build",d:"Find 3–5 new HNW prospects via LinkedIn or Crain's Detroit / Columbus Business First. MI/OH founders or operators who sold a company. Add to FUB with notes."},
+{t:"3:30–4 PM",l:"Skill build (30 min hard stop)",d:"Mon=Claude prompting, Tue=Apollo.io, Wed=CoStar deep features, Thu=Make.com, Fri=week review + plan. Timer on. Stop at exactly 30 minutes."},
+{t:"4–4:30 PM",l:"FUB pipeline update",d:"Log every interaction from today. Move contacts through stages. No contact goes 7 days without a touchpoint — set the next-action dates right now."}]},
+{lb:"P1",nm:"Close the first deal",tm:"Day 90 → Month 9",aum:"$0 → $3M",
+goal:"Close your first CRE acquisition. 5–20 units. Matt as co-GP and loan guarantor. One HNW LP writes the equity check. Any deal. Any size. A closed deal changes how every person in this industry treats you — the gap between no deals and one deal is bigger than the gap between one deal and ten.",
+mind:"Build the deal pipeline AND the capital pipeline simultaneously. The synchronization of deal and money arriving at the same time is the core skill of a syndicator. Most people build one or the other. The moment you have a deal under LOI, you call your three warmest LP prospects. Not after due diligence. Not after inspection. The moment the LOI is signed.",
+ms:["Deal underwrites to 7%+ cap with Matt's guarantee structure","Matt commits in writing to co-GP the specific deal before you go hard on EMD","One HNW LP verbally commits equity ($300K–$700K target)","Full due diligence complete: inspection, T-12 audit, lease review, market comps","CLOSE THE DEAL — sign docs, wire funds, own the asset"],
+inc:["CoStar reports: ongoing $2K–$5K/month","Acquisition fee on deal 1: $10K–$30K (reinvest into Phase 2)","First property cashflow begins month after close"],
+risk:["Waiting for the perfect deal — a good deal closed beats a perfect deal missed","Bringing Matt a half-underwritten deal — you lose the relationship","Cultivating only one LP — always have 3–5 in parallel since 1–2 will back out","Assuming seller financing cashflows — verify with the note payment included before LOI"],
+unlock:"Phase 2 unlocks: closed deal, distributions sent to LP on schedule, Matt willing to co-GP deal 2.",
+daily:[
+{t:"8–9 AM",l:"CoStar deal hunt (focused)",d:"Looking for THE deal. Under $2M, 5–20 units, 7%+ cap, clear value-add angle, MI/IN/OH only. Nothing outside three states — depth before breadth."},
+{t:"9–10:30 AM",l:"Deep underwrite",d:"Full model on anything that passed yesterday. Know every number cold. Run every deal through all 8 deal structures — which one fits this situation best?"},
+{t:"10:30–11:30 AM",l:"Broker & owner outreach",d:"Work broker pipeline aggressively. Direct owner outreach on distress leads. Ask every seller about seller financing — even when you expect no. Log every response."},
+{t:"11:30–12 PM",l:"Matt touch",d:"Weekly minimum: email him 2–3 deals you're tracking even if not ready to LOI. Show consistent activity. Be brief and specific — respect his time."},
+{t:"1–2:30 PM",l:"HNW LP cultivation",d:"Move top 3–5 prospects toward coffee or a call. Relationship first — never cold pitch a deal. The relationship must be warm before the deal exists."},
+{t:"2:30–3:30 PM",l:"Build list",d:"One build item per day. Infrastructure built once runs forever without your attention."},
+{t:"3:30–4:30 PM",l:"Weekly market email",d:"One CoStar data point. One observation. One trend. 200 words max. Every Monday to your broker + investor list."}]},
+{lb:"P2",nm:"Build a real track record",tm:"Month 9 → Month 24",aum:"$3M → $20M",
+goal:"Close deals 2 and 3. Run your first 506(b) syndication ($1M–$3M equity raise). Prove you can operate, not just source. Your LP on deal 1 needs to see distributions and responsive communication — their experience is your single most valuable marketing asset.",
+mind:"Deal 1 was about closing. Deals 2 and 3 are about operating. One LP who makes money and tells three friends is worth more than any outreach campaign. Treat investor communication as a product — polished, consistent, proactive. The operators who stall at $5M AUM are the ones who stopped operating well once they had capital.",
+ms:["Deal 1 sends first cash-on-cash distribution — this is your proof point and your case study","Deal 2 closed — you officially have a track record","Deal 3 — first 506(b) formal syndication, 3–8 investors, PPM complete","Family office outreach: 50 contacts, weekly email running 6+ months","First hire: VA or analyst for deal screening and investor comms"],
+inc:["Acquisition fees: $10K–$50K per deal","Asset management: 1–2% AUM ($60K–$400K/year)","GP promote: 20% above 8% preferred return"],
+risk:["Closing 3 deals but operating them poorly — track record is built on operations not closings","Under-communicating with LPs — monthly updates are non-negotiable","Skipping the 506(b) securities attorney — federal law, no second chances","Letting deal sourcing stop during due diligence — always keep 3–5 in underwriting"],
+unlock:"Phase 3 unlocks: 3+ closed deals, full distribution cycle paid to all LPs, $10M+ AUM.",
+daily:[
+{t:"8–9:30 AM",l:"Deal pipeline",d:"3–5 deals in underwriting at all times. CoStar, broker calls, OREO outreach, distress scanner, PM referrals all feeding the funnel simultaneously."},
+{t:"9:30–11 AM",l:"Investor relations",d:"LP updates on owned assets. New investor outreach. Family office email sequence. Monthly update drafting."},
+{t:"11–12 PM",l:"Asset management",d:"Weekly PM check-ins on all owned properties. Occupancy, collections, maintenance costs. Know your KPIs cold — never be surprised by your own numbers."},
+{t:"1–3 PM",l:"Active capital raise",d:"For the active syndication: investor calls, follow-ups, subscription document management, securities attorney coordination."},
+{t:"3–4:30 PM",l:"Team & systems",d:"Managing VA, improving processes, expanding the agent stack. Delegating the grind, moving toward operator and capital allocator role."}]},
+{lb:"P3",nm:"First formal fund",tm:"Month 24 → Month 36",aum:"$20M → $75M",
+goal:"Launch your first blind-pool fund. $20M–$50M raise. Family offices and HNW LPs writing checks without needing Matt's name as the hook. You're no longer raising deal-by-deal — investors trust you with capital you deploy at your discretion.",
+mind:"A fund means you've graduated to asset manager. Your job is no longer finding deals — it's leading a team that finds deals. Hire ahead of the deals, not behind them. An analyst hired one month early costs $5K. An analyst hired one month late costs you a deal. The math always favors the early hire at this scale.",
+ms:["Fund 1 structure: PPM, LP Agreement, management company established","First close: $20M committed","Full close: $40M–$50M","Full-time team in place: analyst, IR, asset manager","3 active institutional relationships building toward Fund 2"],
+inc:["Management fee: 1.5–2% AUM ($300K–$1M/year)","Acquisition fees on all fund deals","GP promote: 20% above 8% preferred"],
+risk:["Raising before track record supports the DD — institutions dig deep, be ready","Trying to manage everything yourself at $50M — you will break something","One bad asset dragging the whole fund — underwrite harder at scale","Not starting institutional outreach 18 months before you need them — this starts in Phase 2"],
+unlock:"Phase 4 unlocks: Fund 1 fully deployed, strong early results, 2+ institutions asking about Fund 2.",
+daily:[
+{t:"Morning",l:"LP management & IR",d:"Most of your time is capital and relationships. You are a capital allocator now — not a deal sourcer."},
+{t:"Midday",l:"Deal execution",d:"Team handles sourcing. You review, approve, and run the key negotiations."},
+{t:"Afternoon",l:"Institutional outreach",d:"Building pension/endowment relationships for Fund 2. 18-month runway — start now."}]},
+{lb:"P4+",nm:"Scale to $1B",tm:"Month 36 → Month 84",aum:"$75M → $1B+",
+goal:"Fund 2 at $100M+ with an institutional LP. Fund 3 at $250M+. Platform business. $1B AUM before age 30 — achievable if you execute Phases 0–3 with zero shortcuts and zero deals that blow up.",
+mind:"At $1B you run a PE firm that happens to own real estate. Your job: capital allocation, talent management, LP relationships. Best operators at this scale spend 60% of their time on LP relationships and 40% on strategy. Zero time on individual deal details — that is your team's job. Protect the track record above everything else.",
+ms:["Fund 2: $100M+ with first institutional LP anchor (pension, insurance, or endowment)","Fund 3: $250M+ with multiple institutional anchors","$500M AUM — recognized institutional operator in your markets","$1B AUM — platform business, multiple strategies, full team","Age 27–30: one of the fastest-growing CRE platforms nationally"],
+inc:["Management fees: $10M–$20M/year at $1B AUM","GP promote across 3+ active funds","Co-investment and platform fees"],
+risk:["Scaling faster than operations can support — one bad fund destroys the franchise","Losing first institutional LP to underperformance or poor communication","Paying talent below market — the best people go where they're valued","Expanding to new markets before existing ones are fully systematized"],
+unlock:"No unlock. This is the machine. Run it and protect it.",
+daily:[{t:"Full day",l:"CEO mode",d:"Capital strategy, key hires, institutional LP relationships, fund strategy, platform growth. You run the business. Your team runs the deals."}]}
+];
+
+const BL=[
+{id:1,nm:"FUB broker pipeline",urg:"DONE",ph:"P0",done:true,
+wh:"Every broker relationship tracked, staged, and followed up consistently. Your primary deal flow source for the first 3 years.",
+st:["FUB → Pipelines → Create → 'Broker Pipeline'. Stages: New Contact → Intro Sent → LOI Submitted → Deal Active → Under Contract → Closed/Passed","Import every broker you've ever talked to — email contacts, business cards, LinkedIn connections","Custom fields: specialty, geographic focus, last deal seen, communication preference","Rule: any contact with no touchpoint in 7 days gets a follow-up reminder auto-set"],
+un:"Brokers call you first when a deal comes in because you've been consistently in front of them.",tm:"Done"},
+{id:2,nm:"FUB investor pipeline",urg:"DO TODAY",ph:"P0",
+wh:"Your investor database — the most valuable asset you'll build in Phase 0 and 1. Every LP you ever raise from starts as a name here.",
+st:["Create new pipeline: 'Investor Pipeline'. Stages: Prospect → Connected → Relationship Active → Deal Sent → Soft Commit → Invested → Repeat","Add every person you know who has money, has made money, or knows people with money. No filter.","Custom fields: est. net worth, preferred check size, accredited Y/N, connection path, last topic discussed","14-day follow-up reminders on all Active stages — never let a warm prospect go cold"],
+un:"When you have a deal under LOI, you know in 5 minutes exactly who to call and in what order.",tm:"2–3 hours"},
+{id:3,nm:"Matt co-GP one-pager",urg:"THIS WEEK",ph:"P0",
+wh:"One document defining the co-GP relationship — what you each bring, proposed equity split, how deals work. Have this before you bring him any deal.",
+st:["Prompt Claude: 'Write a one-page co-GP overview. Syndicator brings: deal sourcing, underwriting, investor relations, ops. Co-GP brings: loan guarantee, credibility, network. Proposed GP split: 25% co-GP, 75% syndicator. Direct professional tone.'","Customize: add Matt's specific value — his guarantee structure, what his brand unlocks for LP raises","Design in Canva: clean, minimal, one page, your contact info in footer. Export PDF.","Practice the verbal version until effortless: 'I source it, underwrite it, run it. You guarantee the loan. 25/75 GP. Here's what that means on a $2M deal.'"],
+un:"You show up to Matt fully prepared. He sees an operator, not a 19-year-old with a CoStar login.",tm:"3–4 hours"},
+{id:4,nm:"Underwriting template (Excel)",urg:"DONE",ph:"P0",done:true,
+wh:"Standardized Excel model for 5–50 unit multifamily. One template, every deal, no deviation.",
+st:["Confirm: GPR, vacancy 5–10%, other income, full normalized expense section","Management fee normalized to 8% minimum — always, regardless of what the OM shows","Maintenance: $800–$1,200/unit/year. Reserves: $250/unit/year minimum","Three financing scenarios: conventional (75% LTV 7%), seller carry (10–15% down, 3–4% seller second), bridge (65% LTV 9%+)","Returns: Year 1 CoC, Year 3 CoC post value-add, 5-year IRR, equity multiple. Flag: green >8%, yellow 5–8%, red <5%"],
+un:"Full deal analysis in 90 minutes. Clean model anyone can follow.",tm:"Done"},
+{id:5,nm:"Deal one-pager template (Canva)",urg:"WEEK 2",ph:"P0",
+wh:"Professional template you fill in 30–45 min per deal. This is what serious operators send — not a spreadsheet printout.",
+st:["Canva → search 'pitch deck' → choose cleanest minimal template (dark or white, no gradients)","Page 1: Large property photo, address, city, ask price, your offer price, cap rate at your price, unit count, year built","Page 2: Unit mix table, current vs. market rent comparison, value-add thesis in 3 bullets","Page 3: Capital structure (price, debt, equity raise, Matt co-GP guarantee), projected returns (Year 1 CoC, 5-yr IRR, equity multiple), two exit scenarios","When you have a deal: fill template, prompt Claude 'Write a 3-bullet investment thesis for this deal: [your numbers],' export PDF. 30 min total."],
+un:"You look like you've done this before. Matt and LPs take you seriously immediately.",tm:"3–4 hrs to build, 30 min per deal"},
+{id:6,nm:"CoStar market report product",urg:"WEEK 1 — CASH NOW",ph:"P0",
+wh:"Your fastest path to cash. You sell market analysis reports using CoStar research as the foundation. Not raw data — your expertise is the product. Same as what every broker and appraiser does.",
+st:["Pick Macomb County multifamily as your first submarket","Pull from CoStar: avg cap rates last 12 months, vacancy rate, avg asking rent, rent growth YoY, total inventory, supply pipeline, 10–15 recent sales comps","Build 5-page Canva template: Cover, Key Stats Dashboard, Cap Rate Trend, Recent Sales Comps Table, Your Market Analysis + contact info","Write the analysis: paste raw numbers into Claude — 'Write 200-word market analysis for Macomb County multifamily based on these stats: [data]. Focus on what this means for buyers in 2026.'","Find buyers via Apollo.io: 'real estate attorney Michigan', 'private lender Michigan', 'hard money lender Ohio' → 50 contacts each","Email: 'Free Macomb County Multifamily Report Q1 2026' — send free to 10 for testimonials, charge $500–$1,500 for everyone after","Never say 'CoStar data' — say 'based on my market research using multiple institutional sources'"],
+un:"$2K–$8K/month from your existing $600/month subscription. Real cash while you chase deals.",tm:"4–6 hrs for template + first report, 1.5 hrs per report after"},
+{id:7,nm:"Apollo.io outreach system",urg:"WEEK 3",ph:"P0",
+wh:"Your contact-finding and email outreach infrastructure. Apollo finds verified emails and phones for any broker, PM company, or HNW prospect in seconds.",
+st:["Sign up Apollo.io free tier (apollo.io)","Broker list: search 'commercial real estate broker' + MI/OH/IN → export 200+ contacts with verified emails","PM list: search 'property management multifamily' + your 3 states → export 300+ contacts","Build 3-email sequence for each list. Prompt Claude: 'Write a 3-email cold outreach for a CRE investor reaching out to a [broker/PM]. He buys 5–50 unit MF in MI/IN/OH. Professional, direct, under 5 sentences each. Spaced 5 days apart. No clichés.'","Clay.com upgrade (Month 2): upload any list → Clay auto-enriches with LinkedIn, recent posts, company info → generates personalized first line per email. Almost no one in CRE does this.","Send max 30 emails/day to avoid spam flags. Target: 40%+ open rate, 5%+ reply rate."],
+un:"200+ broker and PM contacts in active outreach within 2 weeks. Permanent deal flow running without your daily attention.",tm:"6–8 hrs to build, 30 min/week to maintain"},
+{id:8,nm:"Distress lead system",urg:"WEEK 3",ph:"P0",
+wh:"Weekly process for pulling tax-delinquent and distressed multifamily from county records. Scored by distress level. Your cold caller works exclusively from this list.",
+st:["Oakland County Treasurer: treasurer.oakgov.com → delinquent property search → filter commercial/multifamily → download CSV weekly","Macomb County Treasurer: macombgov.org/treasurer → same process","Build Google Sheet: Address | Owner Name | Tax Delinquent ($) | Free & Clear Y/N | Code Violations Y/N | Expired Listing Y/N | Days Since Last Sale | Score 1–5","Scoring: 1 point each for (tax delinquent, free and clear, code violations, expired listing, 10+ years since last sale). Score 4–5 = call immediately.","Pull and score every Friday — 45 minutes. Feed top-scored leads to cold caller weekly. Track outcomes in same sheet."],
+un:"Off-market leads 4–8 weeks before any broker sees them. Zero competition. Below-market prices.",tm:"3–4 hrs to build, 1 hr/week to run"},
+{id:9,nm:"OREO bank contact list",urg:"WEEK 3",ph:"P0",
+wh:"OREO = Other Real Estate Owned. Banks holding foreclosed properties want to sell fast, at discounts, with no broker. Almost nobody calls Special Assets departments directly.",
+st:["Pull FDIC data: filter MI and OH community banks with OREO > 0.5% of total assets — your most motivated targets","For each bank: Google '[bank name] special assets department' or '[bank name] loan workout' — most list this on their site","Build Google Sheet: Bank Name | OREO Balance | Special Assets Contact | Phone | Email | Last Contact | Follow-up Date","Call script: 'Hi, I'm Adam, CRE investor in Michigan. I invest alongside experienced operators and have access to equity capital. I understand your bank may have OREO properties. Is this the right department to discuss acquiring any of those assets?'","Even when nothing available: ask to be added to their list. Follow up every 30 days."],
+un:"Bank-owned CRE at below-market prices, no broker commission, zero competition.",tm:"2–3 hrs to build, 1–2 hrs/week calling"},
+{id:10,nm:"Assumable mortgage filter",urg:"MONTH 1",ph:"P0",
+wh:"Properties financed 2015–2021 carry Fannie/Freddie loans at 2.5–4.5%. In today's 7%+ rate environment, an assumable $1.5M loan at 3.5% saves ~$52K/year — 2–3 cap rate points of hidden value the market isn't pricing in.",
+st:["CoStar or PropStream: filter multifamily, last sale 2015–2021, 5–50 units in your markets","Pull county recorder for each: loan amount, lender name, origination date. Fannie/Freddie or major bank 2015–2021 = flag it.","Build tracking sheet: Address | Owner | Loan Amount | Est. Rate | Assumption Eligible Y/N","Outreach: 'I noticed your property was financed during a period of historically low rates. I'd like to discuss a transaction structured to preserve that financing — improves economics for both sides.'","Verify assumability with lender before LOI. Fannie/Freddie assumptions take 60–90 days — plan your contract timeline around this.","Add this check to your standard deal screen from today forward on every deal."],
+un:"Deals that cashflow in a high-rate environment when conventional financing doesn't work.",tm:"3–4 hrs to build, ongoing as standard screen"},
+{id:11,nm:"PM referral network",urg:"MONTH 2",ph:"P1",
+wh:"Property managers talk to owners weekly. They know who's tired, who's in trouble, who's been talking about selling for two years. You pay for that intelligence at closing — zero cost until a deal closes.",
+st:["Apollo.io: 'property management multifamily' + MI/IN/OH → 300+ PM companies with contact info","Draft referral agreement in Claude: '$2,500–$5,000 paid at closing of any transaction introduced by the referring party. Non-exclusive, one page, Michigan governing law.'","Outreach email (Claude writes): introduce yourself, describe what you buy, attach the agreement. Under 150 words. No pitch.","Send to 200+ PMs over 2 weeks via Apollo. One follow-up after 10 days.","Need only 2–3 active referrers for a permanent off-market pipeline. One PM managing 15 properties = 1–3 deal conversations/year."],
+un:"Permanent off-market pipeline at zero ongoing cost.",tm:"4–5 hrs to build, 30 min/week"},
+{id:12,nm:"Weekly market email",urg:"MONTH 2",ph:"P1",
+wh:"200-word email to your broker + investor list every Monday. One CoStar data point, one observation, one trend. Builds your brand over months — most underrated investment you'll make.",
+st:["Sign up Mailchimp free tier (up to 500 contacts free)","Export FUB broker + investor contacts as CSV → import to Mailchimp","Build template: header with your name, three short sections (Market Data, What I'm Seeing, Observation), footer with contact info","Every Sunday: paste 3 CoStar data bullets into Claude — 'Turn these into a 190-word CRE market update email. Professional but direct. First person.'","Send Monday 8am. Never miss a Monday. Consistency is the entire point.","Track open rates: your most consistent openers are your warmest LP prospects — follow up personally."],
+un:"In 12 months your name appears in 50+ inboxes 52 times. You become the person who knows these markets.",tm:"2 hrs to set up, 30 min/week"},
+{id:13,nm:"HNW LinkedIn system",urg:"MONTH 2",ph:"P1",
+wh:"Systematic daily process for finding and warming HNW individuals who could become LPs. Goal is warm relationships before you have a deal — never cold pitch.",
+st:["LinkedIn Sales Navigator ($100/month — worth it when actively building LP pipeline in Phase 1)","Saved search 1: founder/CEO/owner + MI/OH/IN + company headcount 1–50 (small business owners with personal wealth)","Saved search 2: 'sold' OR 'exited' OR 'acquired' in bio, same geography — recent liquidity events","5 new names per day minimum added to FUB, 5 days/week","Connection request (Claude writes): 2 sentences, specific to their profile, zero ask","Day 3–5 after connecting: one value message — a CoStar observation about their market. Not a pitch.","After 2–3 exchanges: suggest coffee or 15-min call. They already know your name by then."],
+un:"When you have a deal with Matt, you're calling people who already know who you are.",tm:"30 min/day ongoing"},
+{id:14,nm:"Make.com automation system",urg:"MONTH 2",ph:"P1",
+wh:"No-code automation connecting your tools and eliminating manual tasks that eat 1–2 hours per day. Build once, runs forever.",
+st:["Sign up Make.com free tier (make.com)","Auto 1: CoStar alert email arrives → Make.com parses it → creates deal record in Google Sheet → texts you if it fits criteria. Saves 20 min/morning.","Auto 2: New FUB contact tagged 'new-investor' → triggers 3-email welcome sequence over 7 days via Gmail","Auto 3: Every Sunday 7pm → emails you list of all FUB contacts with no touchpoint in 14+ days","Auto 4: New distress lead added to sheet → texts cold caller with address and score","Learn via: Make.com YouTube beginner series — 3 videos (~1 hour). Build Auto 1 first."],
+un:"You stop losing deals and relationships through the cracks. Systems run 24/7.",tm:"6–8 hrs to build, zero ongoing"},
+{id:15,nm:"AI underwriting assistant (Claude Project)",urg:"MONTH 3",ph:"P1",
+wh:"A Claude Project with a custom system prompt that normalizes T-12 financials, flags broker manipulation, and outputs clean underwriting when you paste any OM or rent roll. Analyze 5x more deals.",
+st:["Claude.ai → Projects → Create → 'CRE Underwriting Assistant'","System prompt: 'You are an expert CRE underwriting analyst for 5–50 unit multifamily. When given a T-12, rent roll, or OM: (1) Normalize management to 8% minimum, (2) Flag maintenance <$700/unit, insurance <$400/unit, reserves <$250/unit, (3) Calculate normalized NOI and cap rate at ask and 10% below ask, (4) Side-by-side table: broker numbers vs. your normalized numbers, (5) Top 3 red flags, (6) One-line thesis.'","Test with a real OM — paste it in and iterate the prompt until output matches your standards","After deal 1 closes: feed actual T-12 quarterly to compare against acquisition projections"],
+un:"You analyze 5x more deals per day. Nothing good slips by.",tm:"2–3 hrs to build, 5 min per deal"},
+{id:16,nm:"506(b) syndication structure",urg:"BEFORE 1ST RAISE",ph:"P1",
+wh:"The legal structure that lets you raise equity capital from investors. Non-negotiable. Cannot be improvised. Federal securities law — the SEC does not give second chances.",
+st:["Engage a securities attorney specializing in RE syndication. Top names: Mauricio Rauld (Premier Law Group), Gene Trowbridge (Trowbridge Sidoti), Jillian Sidoti. Call all three for a 30-min consult.","They produce: PPM (full risk disclosure), Operating Agreement (governance + distributions), Subscription Agreement (what each investor signs). All three required.","Cost: $3K–$8K first deal. Subsequent deals cheaper — they reuse the structure.","506(b) rules: up to 35 non-accredited + unlimited accredited investors. NO general solicitation. You can only raise from people already in your FUB investor pipeline — this is why building it in Phase 0 was critical.","Engage attorney when deal is under LOI. Takes 3–4 weeks. Cannot accept a single dollar before documents are complete."],
+un:"The legal ability to raise equity capital from investors. Without this, no formal syndication. Period.",tm:"3–4 weeks + $3K–$8K"}
+];
+
+const AGENTS=[
+{id:1,pr:"BUILD FIRST",ph:"P0",cost:"~$20/mo",build:"4–6 hrs",
+nm:"Deal screening agent",
+what:"Every CoStar alert email gets automatically read, screened against your criteria (5–50 units, MI/IN/OH, under $3M), scored 1–10, and added to a Google Sheet. At 8am you get one digest email with only the deals worth looking at. You never manually sort through raw CoStar alerts again.",
+tools:["Make.com (free)","Claude API ($5 credit to start — console.anthropic.com)","Gmail","Google Sheets"],
+steps:[
+"Sign up Make.com free. Go to console.anthropic.com → add $5 credit → copy your API key.",
+"Make.com: New Scenario → Trigger = Gmail 'Watch Emails' → filter: from contains 'costar.com'",
+"Add HTTP module → POST to https://api.anthropic.com/v1/messages. Headers: x-api-key:[key], anthropic-version:2023-06-01",
+"Body: {model:'claude-haiku-20240307',max_tokens:300,messages:[{role:'user',content:'Screen this listing. Criteria: 5-50 units, MI/IN/OH only, under $3M. Listing: [email body]. Respond ONLY in JSON: {pass:bool,units:num,price:num,est_cap:num,state:str,score:1-10,reason:str}'}]}",
+"Add Router: if pass=true → add row to Google Sheet 'Deal Pipeline' with all JSON fields",
+"Add Gmail aggregator: daily 8am → collect all pass=true rows from the day → send you a digest email",
+"Advanced: if score ≥ 9, Twilio text you immediately rather than waiting for the morning digest"
+],un:"You screen 50 listings/day without looking at a single one that doesn't fit criteria."},
+{id:2,pr:"WEEK 3",ph:"P0",cost:"~$15/mo",build:"6–8 hrs",
+nm:"Distress lead hunter agent",
+what:"Every Monday 6am this agent processes your Oakland and Macomb County tax delinquent CSVs, scores each property for distress, and updates your lead sheet. Cold caller starts every week with fresh pre-scored leads and never wastes call time on low-priority names.",
+tools:["Make.com","Google Sheets (your distress lead tracker)","Claude API","Twilio (free tier for SMS)"],
+steps:[
+"Set up your Distress Lead Google Sheet first (Build Item 8) — this is the database your agent updates",
+"Monday 6am trigger in Make.com → Google Drive 'Watch Files' → detect when you upload the new county CSV",
+"Google Sheets module: read new rows from uploaded CSV → compare against existing sheet → identify NEW entries only",
+"For each new property: HTTP → Claude API: 'Score distress level 1–5. Address:[X], Tax delinquent:$[Y], last sale:[Z], mortgage:[free/clear/has loan]. Output JSON:{score:num,reason:str,priority:high/med/low}'",
+"Google Sheets: update Distress Lead sheet with new properties and scores",
+"Filter score=5 → Twilio SMS to you and cold caller: 'New top-priority lead: [address]. Call today.'",
+"Your cold caller opens the sheet Monday morning and works top scores first. Never touches a score-1 or 2."
+],un:"Cold caller efficiency 3x. You find motivated sellers 4–6 weeks before any listing appears."},
+{id:3,pr:"MONTH 1",ph:"P0",cost:"~$15/mo",build:"5–6 hrs",
+nm:"Broker relationship agent",
+what:"Every morning at 7am, this agent scans your FUB broker pipeline for contacts with no touchpoint in 7+ days, pulls their most recent property from your notes, and uses Claude to draft a personalized 4-sentence email about their specific listing. Draft sits in your Gmail. You review 3–5 drafts in 10 minutes, hit send on the good ones. You maintain 40+ broker relationships with 10 minutes of daily effort.",
+tools:["Make.com","FUB (API or Zapier integration)","Claude API","Gmail"],
+steps:[
+"FUB: use API (or Zapier) to pull contacts where tag='broker' AND last_activity_date > 7 days ago",
+"Make.com: 7am daily trigger → FUB API call → list of overdue broker contacts with name, email, last_property_discussed field",
+"For each contact: Claude prompt: 'Write a 4-sentence professional email from Adam to a commercial broker. He buys 5–50 unit MF in MI/IN/OH. Broker: [name]. Last topic: [last_property_discussed]. Direct and collegial. Do not open with hope you are doing well.'",
+"Gmail: create draft with Claude's output. Subject: 'Following up — [property/topic]'. To: [broker email]",
+"7am routine: open Gmail drafts, review 3–5 emails, send the good ones, delete or edit others. 10 minutes max.",
+"After you send: FUB API call to update last_activity_date on that contact. Pipeline stays accurate."
+],un:"You never let a broker relationship go cold. Brokers call you first because you're consistently in front of them."},
+{id:4,pr:"WEEK 1",ph:"P0",cost:"~$10/mo",build:"3–4 hrs",
+nm:"Market report writer agent",
+what:"Every Sunday 8pm, this agent assembles your weekly market email. Takes CoStar data points you've added to a Google Sheet throughout the week, feeds them to Claude, gets back a polished 200-word market update, and drops it into Mailchimp as a draft. Monday morning: review 2 minutes, hit send. Brand-building on autopilot.",
+tools:["Make.com","Google Sheets ('Weekly Market Data' log)","Claude API","Mailchimp"],
+steps:[
+"Create Google Sheet 'Weekly Market Data': columns Week | Stat | Value | Context. You add 3–5 entries throughout the week as you pull CoStar data. 5 minutes total per week.",
+"Make.com: Sunday 8pm trigger → Google Sheets 'Get Rows' → filter entries from current week",
+"HTTP → Claude API: 'Write a 190-word CRE market update email for multifamily investors in MI/OH/IN. From: Adam. Data: [sheet data]. Format: P1: key stat + what it means, P2: what I'm seeing on deals, P3: forward-looking observation. Professional but direct. Add subject line suggestion at the end.'",
+"Mailchimp module: create campaign draft with Claude's output. Apply your saved template.",
+"Monday 8am: open Mailchimp, read draft (2 min), hit send.",
+"Advanced: Make.com also logs Mailchimp open-rate data to a sheet. Most consistent openers = warmest LPs."
+],un:"52 market emails/year on autopilot. Brokers and investors think of you when they have deals or capital."},
+{id:5,pr:"MONTH 1",ph:"P1",cost:"~$30/mo",build:"5–6 hrs",
+nm:"OM and T-12 analysis agent",
+what:"You forward any OM or T-12 PDF to a special email address. Within 5 minutes the agent extracts all financial data, normalizes every expense line against your benchmarks, compares broker's numbers to real numbers, and emails you a clean one-page analysis. What took 2 hours takes 5 minutes. You process 10 deals a day instead of 2.",
+tools:["Make.com","Gmail (dedicated label)","Claude API (with PDF support)","Google Sheets"],
+steps:[
+"Create Gmail filter: emails to youraddress+om@gmail.com automatically get label 'OM-Queue'",
+"Make.com: Gmail trigger watching for label 'OM-Queue' → download PDF attachment",
+"Convert PDF to base64 (Make.com built-in tool)",
+"HTTP → Claude API with document content. Prompt: 'Analyze this OM/T-12. Normalize: management to 8% min, maintenance to $900/unit if lower, insurance to $400/unit if lower, reserves to $250/unit. Output: (1) side-by-side broker NOI vs normalized NOI, (2) cap rate at ask and 10% below, (3) top 3 red flags, (4) one-line thesis. Be specific with numbers.'",
+"Gmail: send analysis as reply to your original forwarded email",
+"Google Sheets: add row to 'Deal Log' — address, ask price, normalized cap rate, score",
+"Optional: if normalized cap rate > 7%, auto-create deal record in FUB + send you high-priority alert"
+],un:"You process 5x more deals. Nothing good slips by because you didn't have time to look at it."},
+{id:6,pr:"MONTH 2",ph:"P1",cost:"~$40/mo",build:"5–6 hrs",
+nm:"LP warm-up agent",
+what:"Your 50+ HNW LP prospects are saved in a list. Every morning this agent checks their LinkedIn activity from the past 24 hours. When a prospect posts something, Claude drafts a genuine response for you to post as a comment. Queued in a Google Sheet. You engage with 3–5 prospects in 5 minutes/day without manually monitoring 50 LinkedIn feeds.",
+tools:["Phantombuster ($30/mo — LinkedIn automation)","Make.com","Claude API","Google Sheets"],
+steps:[
+"Phantombuster (phantombuster.com): 'LinkedIn Profile Scraper' phantom. Load your 50 HNW prospect profile URLs. Schedule daily 6am. Output: recent posts to Google Sheet.",
+"Make.com: 6:30am → read new rows from Phantombuster output → filter posts from last 24 hours only",
+"For each post: Claude: 'Write a genuine 2-3 sentence LinkedIn comment. Post: [text]. Poster: [name]. Reference something specific in the post. Do NOT mention real estate unless they did. Sound like a thoughtful peer, not a salesperson.'",
+"Google Sheets 'LP Engagement Queue': add draft with prospect name, post link, draft comment, date",
+"Your 7am routine: open sheet, copy good ones to LinkedIn. 5 minutes. Enormous long-term relationship value.",
+"FUB: when you post a comment, log it as a touchpoint. Update last_engagement date."
+],un:"You stay consistently visible to warm prospects without spending hours on LinkedIn."},
+{id:7,pr:"WEEK 3",ph:"P0",cost:"~$5/mo",build:"4–5 hrs",
+nm:"OREO bank monitor agent",
+what:"Every quarter this agent downloads fresh FDIC call report data, compares each MI/OH community bank's OREO balance to the prior quarter, and emails you a prioritized list of banks with new or growing OREO. You call Special Assets at the top 5 banks within 48 hours of every FDIC release. You are always first.",
+tools:["Make.com","FDIC API (free — no key needed)","Google Sheets","Gmail"],
+steps:[
+"Test the FDIC API in your browser: https://banks.data.fdic.gov/api/financials?filters=REPDTE:20241231%20AND%20STNAME:%22Michigan%22&fields=REPDTE,INSTNAME,OREO,ASSET&limit=200 — you'll see JSON data.",
+"Make.com: quarterly trigger (2 weeks after quarter end) → HTTP GET to FDIC API for MI banks, then OH banks",
+"Google Sheets 'OREO Tracker': write all results. Compare current OREO to prior quarter stored in sheet.",
+"Calculate per bank: OREO change ($), OREO as % of total assets. Flag: OREO > 0.5% of assets OR increased > $500K quarter-over-quarter.",
+"Sort by OREO increase descending. Top 10 = your call list this quarter.",
+"Gmail: send you formatted table of top 10 banks with OREO balance, change from prior quarter, your contact sheet link."
+],un:"Always first to call banks with new distressed assets. No one else does this systematically at your level."},
+{id:8,pr:"MONTH 1",ph:"P1",cost:"~$15/mo",build:"4–5 hrs",
+nm:"1031 exchange radar agent",
+what:"Weekly this agent scans for properties sold in your target markets in the past 30–45 days. For each sale: generates a 1031 buyer outreach message (they may desperately need a replacement) and flags them as a newly-liquid LP prospect for your FUB pipeline. You're in front of 1031 buyers and fresh capital sources within days of their sale closing.",
+tools:["Make.com","CoStar sale alerts (Gmail)","Claude API","FUB","Google Sheets"],
+steps:[
+"Set up CoStar email alerts: 'Sale Transaction Alerts' for multifamily and commercial in MI/IN/OH, $300K+ sale price.",
+"Make.com: Gmail trigger watching for CoStar sale alert emails → parse property address, sale price, date, seller info",
+"Check Google Sheet '1031 Radar' — has this seller already been logged? If yes, skip.",
+"Claude generates two outputs: (1) 1031 buyer message referencing their property and timeline, (2) LP prospect note with sale price and 'newly liquid' tag",
+"Gmail: draft outreach email for each new sale",
+"FUB: API call to add new contact with tag '1031-prospect' + the LP note",
+"Weekly digest: all new prospects this week, sorted by sale price"
+],un:"In front of 1031 buyers before any broker reaches them. Fresh LP prospects identified weekly automatically."},
+{id:9,pr:"MONTH 2 — ADVANCED",ph:"P1",cost:"~$0.20/min",build:"8–12 hrs",
+nm:"Voice cold calling agent",
+what:"An AI agent that makes actual phone calls to your distressed property leads. Introduces itself, qualifies the seller (interested? timeline? price expectations?), and books a call with you if they show interest. Can run 100 calls while you sleep. Your human cold caller only handles warm callbacks.",
+tools:["Retell AI (retell.ai) — free trial available","Google Sheets (your lead list)","Make.com","Calendly (free)"],
+steps:[
+"Sign up Retell AI (retell.ai). Agent → Create Agent. Choose your voice.",
+"Write agent script in Retell. Beats: (1) Intro — 'Hi, this is an AI assistant calling on behalf of Adam's real estate company about [address]. Is this the owner?' (2) Qualify — 'We buy multifamily in [market]. Would you have any interest in a conversation about a potential sale?' (3) Book — 'I'd like Adam to call you directly. What time works this week?' → Calendly link.",
+"Retell: connect to a Twilio number (Retell integrates directly).",
+"Make.com: weekly trigger → read top 20–30 scored leads from Distress Lead sheet → for each, Retell API call to initiate outbound call. Stagger calls 2 min apart.",
+"Retell: when call ends, webhook fires to Make.com with transcript and outcome (interested/not/no answer/booked).",
+"Make.com: update Distress Lead sheet with outcome. If 'interested' or 'booked' → add to FUB as High Priority + attach transcript.",
+"LEGAL: Michigan and Ohio require disclosure that the call is AI-assisted. Retell has a built-in disclosure feature — enable it. Non-negotiable."
+],un:"100 distress lead calls/week at near-zero cost. Cold caller handles warm callbacks only — their close rate triples."},
+{id:10,pr:"PHASE 2",ph:"P2",cost:"~$20/mo",build:"5–6 hrs",
+nm:"LP update agent",
+what:"Once you have assets and investors, monthly LP updates are non-negotiable. This agent pulls your property KPIs from PM software, compares them against acquisition projections, feeds everything to Claude, and creates a draft LP update email. What takes 3 hours of writing takes 15 minutes of review.",
+tools:["Make.com","AppFolio or Buildium (PM software)","Claude API","Mailchimp"],
+steps:[
+"Set up AppFolio or Buildium when you close deal 1 — both have APIs. Get API access from developer docs.",
+"Make.com: 1st of each month → PM software API → pull prior month per property: occupancy %, gross rent collected, total expenses, net income",
+"Google Sheet 'LP Actuals Tracker': compare actual to your acquisition model projections. Calculate variance.",
+"Claude: 'Write a professional monthly LP update email. Property: [name], [city]. Occupancy: [X]% vs [Y]% projected. Rent: $[X] vs $[Y]. Net income: $[X] vs $[Y]. [Notable events]. Tone: confident and transparent. Acknowledge any metric below projection briefly and state what's being done. 200–300 words.'",
+"Mailchimp: create campaign draft. Audience = that specific property's investor list only.",
+"Your monthly routine: review draft (10 min), edit, send. 15 minutes per property.",
+"Rule: if occupancy drops below 80% at any point, this agent alerts you immediately — never wait for the monthly update to communicate bad news."
+],un:"LPs trust you completely. Consistent transparent communication = repeat investment = bigger raises on every future deal."}
+];
+
+const TC=[
+{id:1,nm:"Assumable mortgage hunting",
+edge:"Almost no operator under 35 does this systematically",
+why:"Properties financed 2015–2021 carry Fannie/Freddie loans at 2.5–4.5%. Today's 7%+ rates make these massively valuable. An assumable $1.5M loan at 3.5% saves ~$52K/year — that's 2–3 cap rate points of value the market isn't pricing in. You can bid at market price and have better returns than every other buyer.",
+how:"Filter CoStar/PropStream: multifamily sold 2015–2021 in your markets. Cross-reference county recorder for lender name and origination date. Fannie/Freddie or major bank, 2015–2021 → flag it. Contact owner: 'I noticed your property was financed during a period of historically low rates. I'd like to discuss a transaction structured to preserve that financing.' Verify assumability with lender before LOI — takes 60–90 days.",
+when:"Standard check on every single deal from today forward."},
+{id:2,nm:"Depreciation recapture installment sale pitch",
+edge:"Long-term owners' CPAs know this — almost no buyers approaching them use it",
+why:"An owner who bought a 20-unit in 1985 for $300K, now worth $2M, has nearly fully depreciated the original basis. Cash sale triggers 25% depreciation recapture + capital gains = potentially $400K+ tax bill. An installment sale spreads that tax across the note's life. Their net-after-tax proceeds are dramatically better. Their CPA becomes your ally in closing the deal.",
+how:"Target long-held free-and-clear properties (15+ years same owner, no mortgage in county records). Your pitch: 'I specialize in acquisitions structured as installment sales. Depending on your tax basis, this can save you significantly vs. a traditional sale — your CPA will understand immediately.' The accountant then pushes the seller toward you.",
+when:"Any owner who has held for 15+ years. This framing converts seller financing conversations that would otherwise be rejected."},
+{id:3,nm:"HUD Section 8 HAP contract expiration list",
+edge:"Almost no one knows this public list exists on HUD's own website",
+why:"HUD publishes all Housing Assistance Payment contracts expiring in the next 12–24 months. Owners with expiring contracts are often long-time Section 8 landlords tired of HUD inspections. When their income stream ends many want out — and they've held for decades (free and clear, huge embedded gain, perfect installment sale candidates).",
+how:"Go to hud.gov and search 'expiring Section 8 contracts' or 'HAP contract expiration by state.' Filter for your counties. Cross-reference county records for owner contact info. Outreach: 'I saw your Section 8 HAP contract is expiring this year. I'm an investor in [area] and wanted to see if you've considered your options for the building's future.'",
+when:"Pull updated list quarterly. Add new expirations to your cold outreach sequences."},
+{id:4,nm:"CMBS special servicer watchlist",
+edge:"Institutional players check this — almost no operators at your scale do",
+why:"When a CMBS loan transfers to special servicer, the property faces default or forced sale — typically 6–12 months before any public foreclosure filing. You identify forced sellers before they know they're forced sellers, long before any broker lists the property.",
+how:"Create free account at Trepp.com. Filter special servicer transfer list for multifamily in your states. Also check EDGAR for CMBS trust servicer reports (public filings). Contact the special servicer directly about acquiring the underlying collateral — they often prefer a clean sale to a messy foreclosure.",
+when:"Monthly check. 10-minute routine. Put it on the calendar."},
+{id:5,nm:"1031 exchange buyer urgency play",
+edge:"Brokers use this — operators at your level almost never leverage it systematically",
+why:"A seller who just closed has 45 days to identify a replacement and 180 days to close. At day 35–40 with nothing identified, they are genuinely desperate — they'll pay at or above market to avoid a $300K+ tax bill. These same sellers are also your best LP prospects if they're not doing a 1031.",
+how:"Weekly CoStar pull: properties sold in last 30–45 days in your markets at $500K+. Outreach: 'Noticed you recently sold [property]. Are you in a 1031 exchange? I have some off-market opportunities worth a conversation.' If they say no to 1031 — add them immediately to FUB investor pipeline as a newly liquid LP prospect.",
+when:"Every Friday as part of your standard CoStar routine."},
+{id:6,nm:"Portfolio lender relationship building",
+edge:"Brokers know which lenders close fast — most buyers never build direct relationships",
+why:"Fannie/Freddie: strict requirements, 3-year seasoning, DSCR minimums, no unusual properties. Community banks that portfolio their loans close in 30–45 days, work with any property condition, bend on seasoning, and do relationship-based underwriting. When you need speed or flexibility, a portfolio lender relationship wins deals agency financing cannot touch.",
+how:"Ask your 5 most active broker contacts: 'Which local bank closes your commercial deals fastest?' That shortlist is your target. Coffee with their commercial loan officer — show criteria, ask what they need from a borrower. Build 5–7 of these relationships before you need them.",
+when:"Start now. These take 3–6 months to become useful. Build before you need them."},
+{id:7,nm:"Opportunity Zone 2026 step-up deadline",
+edge:"OZ investors know their deadline — most operators approaching them don't",
+why:"Investors who placed capital into OZ funds in 2019 qualify for a 10% basis step-up on deferred gain if held through December 31, 2026. Some want to exit before year-end. Others may want to recycle capital into a new CRE vehicle. 2026 is the year to run this play — it expires.",
+how:"In CoStar: pull properties in Opportunity Zones (CoStar has OZ overlays) with sale dates 2018–2020. Identify ownership in public records. Q1–Q2 2026 outreach: 'I'm aware that 2019 OZ investments have a significant tax milestone approaching at year-end 2026. If you're considering an exit, I'd welcome a conversation about timing a transaction that maximizes your step-up benefit.'",
+when:"Now through Q4 2026 only. Time-limited — run it aggressively this year."},
+{id:8,nm:"Master lease option strategy",
+edge:"Used almost exclusively by sophisticated operators — essentially unknown at your level",
+why:"A master lease option lets you control a property without buying it. You lease the entire building from the owner, sublease to tenants, keep the spread, and hold an option to purchase at a set price. Stabilize operations, prove the value-add thesis, then exercise when you've proven what the property can do. Requires almost zero capital to initiate.",
+how:"Target properties with operational problems (high vacancy, deferred maintenance, poor management) where the owner is exhausted but not ready to sell at a big discount. Pitch: 'I'd like to lease the property from you at a guaranteed monthly payment, take over all operations at my cost, and hold an option to purchase within 36 months at [agreed price]. You get guaranteed income with zero management burden.'",
+when:"When you find a deal you could operate better but cannot yet acquire conventionally. Phase 0–1 bridge strategy."},
+{id:9,nm:"Reverse LOI strategy with brokers",
+edge:"Standard LOI = you come to the broker. Reverse LOI = broker advocates for you.",
+why:"When you submit an LOI that includes a cover letter explaining exactly why this deal fits your thesis — specific market knowledge, specific operational improvement you'd make, specific financing structure — you stand out from the 10 other LOIs the broker received. Brokers advocate for the buyer whose story makes their client most confident.",
+how:"Every LOI you submit: include a one-page cover letter. Paragraph 1: your specific thesis for this property (reference CoStar data the broker may not have pulled). Paragraph 2: your financing structure and Matt's co-GP — this signals you can close. Paragraph 3: brief credibility. Paragraph 4: simple ask. Claude writes this in 10 minutes from your deal notes.",
+when:"Every single LOI. From today. No exceptions."},
+{id:10,nm:"OP unit / UPREIT acquisition structure",
+edge:"Large REITs use this constantly — almost no private operators at smaller scale offer it",
+why:"When you have an operating partnership entity, you can offer sellers OP units instead of cash. The seller defers capital gains indefinitely, receives ongoing distributions, and can convert to cash later. For a seller with $500K+ in embedded gains this is worth $100K+ in tax deferral. You acquire the property without deploying equity capital.",
+how:"Requires your entity structured as an operating partnership (not a simple LLC) and securities counsel. Not a Phase 0 play. Prompt Claude: 'Explain OP unit UPREIT structure for a private CRE operator — mechanics, when to use, risks, required entity structure.' Learn the mechanics now. When approaching long-held properties in Phase 2+, add to your pitch: 'Have you considered a structure that could defer all embedded gains while converting to passive income?'",
+when:"Phase 2+ when you have an operating partnership entity. Learn the mechanics now so you're ready."}
+];
+
+const SK=[
+{id:1,nm:"Advanced Claude prompting",tm:"Week 1–2, then forever",
+why:"Operators who use AI as a genuine analytical partner — not just a copywriter — run circles around everyone else. Claude can normalize T-12s, analyze markets, draft deal memos, simulate negotiations, and research any market in minutes. Every hour invested in prompting pays back 10x.",
+edge:"Build a personal prompt library in Notion. Operators winning with AI built reusable systems, not one-off prompts. Your library should cover: T-12 normalization, broker outreach, LP outreach, deal thesis writing, market analysis, LOI cover letters, negotiation prep, 1031 outreach, seller financing pitch. This library is a competitive moat that grows over time.",
+steps:["This week: use Claude for every single email you write. Every one. Paste rough thoughts, ask it to write the email, iterate once. In 5 days you'll be dramatically faster at everything written.","Week 2: create a 'Prompts' page in Notion. After any good Claude output — save the prompt. Add one per day minimum. Target 20+ prompts by end of Month 1.","Month 2: build the AI Underwriting Assistant in Claude Projects (Build Item 15). This is where prompting becomes a superpower.","Advanced: learn chain-of-thought prompting — tell Claude to reason step by step before concluding. Dramatically improves complex analysis. Example: 'Think step by step about the risks in this T-12 before giving me your assessment.'"]},
+{id:2,nm:"CoStar power user mastery",tm:"Week 1–2 (you pay $600/month — extract all of it)",
+why:"Most CoStar users use 20% of the platform. The other 80% is your edge. You're paying $600/month — full extraction is pure arbitrage on a subscription you already have.",
+edge:"Almost no one at your level knows about: (1) Contacts database — direct emails and phones for property owners, not just brokers, (2) Lender section — who financed every deal and at what LTV, your assumable mortgage research tool, (3) Portfolio Analysis — see every property owned by one entity, (4) Lease Comps — real rent data from actual executed leases, not asking rents, (5) Automated alerts — deals come to you rather than you hunting them.",
+steps:["Day 1: click every tab in CoStar you've never opened. Spend 2 hours just exploring with no agenda.","Day 2: learn the Contacts database. Search multifamily owners in your target submarket — verify you can pull direct owner contact info.","Day 3: learn the Lender section. Pull any recent sale and look at financing details. Practice identifying assumable mortgage candidates.","Day 4: set up automated email alerts for your exact buying criteria (5–50 units, MI/IN/OH, under $3M, 7%+ cap). Deals come to you.","Day 5: Portfolio Analysis — look up any large operator in your market and see their entire portfolio. Competitive intelligence and acquisition targeting in one."]},
+{id:3,nm:"Apollo.io and Clay.com combination",tm:"Week 3–4",
+why:"Apollo finds contacts. Clay makes your outreach actually get replies. 2% reply rate (generic cold email) vs 12% reply rate (AI-personalized) is the difference between 2 conversations and 12 per 100 emails. At scale, that's 6x more deal and LP conversations from identical effort.",
+edge:"Clay.com is almost completely unknown outside of sales circles. You upload 200 brokers or PM companies. Clay automatically pulls their LinkedIn profile, recent posts, company website, and news, then uses AI to write a genuinely personalized first line for each email. The result looks hand-written. Almost nobody in CRE does this yet.",
+steps:["Week 3: Apollo.io free tier — build your first broker list (MI multifamily brokers), load a Claude-written 3-email sequence, launch it.","Week 4: Clay.com free trial — upload your broker list and watch it auto-enrich 50 contacts. The output will impress you.","Month 2: run all HNW LP outreach through Clay before sending. Personalized first lines on every message.","Ongoing: any new list of 50+ contacts gets run through Clay before any outreach goes out."]},
+{id:4,nm:"Public records mastery",tm:"Month 1–2, then weekly routine",
+why:"The biggest edge in real estate is finding things no one else found yet. Almost everything that matters is publicly recorded. Operators who navigate these records find deals months before anyone else.",
+edge:"Everyone knows county recorder and basic tax records. Almost no one at your level knows: PACER (federal bankruptcy court, free account) for Chapter 7/11 real estate liquidations; FDIC UBPR (Uniform Bank Performance Report) — granular loan data far beyond basic call reports; HUD HAP contract expiration lists; CMBS trustee reports on EDGAR. All completely public, almost completely ignored.",
+steps:["Week 1: spend one full morning on your county recorder portal. Pull 5 properties you know, trace their complete ownership and mortgage history. Understand what 'free and clear' looks like in the actual records.","Week 2: create free PACER account (pacer.gov). Search real estate-related Chapter 7 and 11 filings in your federal court districts. Bookmark the search.","Month 1: learn the FDIC UBPR tool. Pull any community bank and spend 30 minutes reading their loan concentrations.","Month 2: set weekly routine — Mon: PACER new filing check. Tue: county tax delinquency update. Thu: CoStar distress screen. Fri: OREO bank check."]},
+{id:5,nm:"Advanced financial modeling",tm:"Month 1–3",
+why:"Basic underwriting gets you a cap rate. Advanced modeling gets you investor-grade returns analysis, LP waterfalls, tax modeling, and the ability to tell a compelling story with real numbers. The difference between closing a $700K raise and getting ghosted often comes down to whether your numbers tell a credible story.",
+edge:"Waterfall distribution modeling is where most first-time syndicators get burned — they get the mechanics wrong in their LP agreements and either overpay or underpay investors (legal problem). Most operators your age cannot explain a waterfall from memory. This alone gives you credibility in every LP conversation.",
+steps:["Month 1: build a full waterfall model from scratch. Prompt Claude: 'Help me build an Excel waterfall for a CRE syndication: 8% preferred return, full catch-up to preferred, then 80/20 LP/GP split above preferred. Show distributions in years 1, 3, and at a year 5 sale with 5.5% exit cap.' Build until you understand every cell.","Month 2: add IRR sensitivity tables — matrix showing IRR under different exit cap rates (4.5%–6.5%) and hold periods (3, 5, 7 years). Standard in every institutional deal presentation.","Month 3: build a capital stack optimizer showing how different mixes of senior debt, seller carry, and equity affect LP IRR and DSCR differently."]},
+{id:6,nm:"Make.com automation architecture",tm:"Month 2, then 1 hr/week",
+why:"Every manual task over 5 minutes that happens more than once per week should be automated. By Month 6, your automations save 15–20 hours/week — a full-time analyst you're not paying.",
+edge:"Most people build basic automations. The advanced play is multi-step conditional logic: if a deal comes in via CoStar alert AND it's over 10 units AND under $3M AND in your target county → pull county ownership data → score distress level → add to Notion with priority flag → text you immediately. A pipeline triage system running 24/7 without your attention.",
+steps:["Month 2: build the 4 automations in Build Item 14. Start with the FUB follow-up reminder — alone it keeps your pipelines from dying.","Month 3: build the deal scoring automation from Agent 1. CoStar alert → Make.com → Claude scores → adds to tracker with priority flag.","Month 4: build the investor engagement tracker — every Mailchimp open gets logged in FUB. Most frequent openers = warmest LPs."]},
+{id:7,nm:"LinkedIn Sales Navigator",tm:"Month 2 ($100/month)",
+why:"Basic LinkedIn has 900M people but limited filters. Sales Nav adds company headcount, 'recently changed job,' 'mentioned in news,' and lead alerts when a saved prospect posts about real estate. For building an HNW LP pipeline, this is the database.",
+edge:"'Lead alerts' in Sales Navigator are almost entirely unused by CRE operators. Save 50 HNW prospects as leads and set alerts for when they post. When a prospect posts 'just sold our company' or 'looking to diversify' — you respond within minutes. This is the closest thing to a real-time LP radar that exists.",
+steps:["Month 2: sign up. Build first saved search: founder/CEO/owner in MI/OH/IN, company size 1–50. Set to alert you of new results weekly.","Month 3: save top 50 HNW prospects as leads. Set lead alerts. Check 5 minutes every morning.","Month 4: use 'viewed your profile' — when a prospect views your profile after you view theirs, follow up the same day."]},
+{id:8,nm:"Loom video outreach",tm:"1 day to learn, use from day 1",
+why:"A 90-second personalized video converts 3–5x better than a cold email. When you send a broker a video walking through their listing on CoStar, you are immediately memorable in a way text cannot replicate. Almost nobody in CRE at your level does this.",
+edge:"Two specific situations almost entirely untapped in CRE: (1) Send a broker a screen recording walking through their listing — 'I just pulled up your 24-unit and here's my read...' They will watch it and they will call you back. (2) Send a potential LP a 90-second walk-through of a deal's numbers — human face plus real numbers equals trust that text can never build.",
+steps:["Download Loom today (loom.com, free tier). Record your first video today — 90 seconds, something interesting you're seeing in your market. Just to get comfortable.","This week: send 3 Loom messages to brokers you want relationships with. Pull up their listing, start recording, walk through your read. 90 seconds. Send the link.","Loom shows you exactly when someone watched and how much they watched — tells you who's genuinely engaged.","Once you have a deal: every LP outreach gets a Loom video before you send the deck."]},
+{id:9,nm:"Python for data automation",tm:"Month 2–3 (20 focused hours)",
+why:"20 hours of focused Python gives you the ability to pull county tax records automatically, download FDIC data in bulk, and run your distress scanner without manual steps. Compresses weekly data research from 5 hours to 30 minutes.",
+edge:"You don't need to become a programmer. You need exactly 3 capabilities: (1) make web requests to pull data from public APIs, (2) work with CSV/Excel files automatically, (3) send email notifications based on data conditions. That's 20 hours. When you get stuck — paste the code + error message into Claude. It fixes 90% of Python errors in one response.",
+steps:["Resource: automatetheboringstuff.com — completely free. Read ONLY chapters 8 (files), 11 (web scraping), and 12 (Excel). Skip everything else.","First project: script that downloads FDIC bank data CSV weekly and emails you MI/OH banks with the biggest CRE concentration change from prior quarter. Your bank scanner automated.","Second project: pull your county's property tax data via public API or CSV download, auto-filter for delinquent multifamily.","When stuck: paste broken code + error message into Claude. Say 'fix this and explain what was wrong.'"]},
+{id:10,nm:"CRE deal structure mastery",tm:"Month 2–4, ongoing",
+why:"Most operators know conventional financing and maybe seller financing. Operators who know 8 structures win deals conventional thinkers cannot approach. Every unusual structure is a tool that fits a specific situation.",
+edge:"Structures almost no one at your level knows: master lease option (control without buying), wraparound mortgage (take over existing debt), PACE financing (energy improvement debt, no personal guarantee), subject-to acquisition (buy the property, existing mortgage stays), OP unit offer (defer seller capital gains), IRC §453 installment sale with below-market interest negotiation, reverse 1031 (buy first then sell).",
+steps:["Month 2: for each structure, prompt Claude: 'Explain [structure] for a real estate investor. Mechanics, when to use, risks, what type of seller it works best for.'","Month 3: for every deal you underwrite, run through the checklist: which structure fits this situation? Most won't apply. One or two always will.","Month 4: read 'Creative Real Estate Finance' by Jack Cummings. Dense but the most complete reference on non-conventional structures.","Ongoing: every time you encounter an unfamiliar deal structure, research it and add to your Notion glossary."]}
+];
+
+// ─── STATE ────────────────────────────────────────────────
+const S={tab:"blueprint",ph:0,cb:{1:true,4:true},cd:{},xb:{},xt:{},xa:{}};
+
+function tb(id){
+  if(id===1||id===4)return;
+  S.cb[id]=!S.cb[id];
+  fbSet("builds/b"+id,S.cb[id]);
+  render();
+}
+function td(k){S.cd[k]=!S.cd[k];fbSet("daily/d"+k,S.cd[k]);render();}
+function xb(id){S.xb[id]=!S.xb[id];render();}
+function xt(k){S.xt[k]=!S.xt[k];render();}
+function xa(id){S.xa[id]=!S.xa[id];render();}
+function sw(t){S.tab=t;document.querySelectorAll(".ntb").forEach(b=>b.classList.remove("on"));event.target.classList.add("on");render();}
+function sp(p){S.ph=p;render();}
+
+// ─── HELPERS ──────────────────────────────────────────────
+const BMAP={"DONE":"b-done","DO TODAY":"b-now","WEEK 1 — CASH NOW":"b-cash","THIS WEEK":"b-week","WEEK 2":"b-week","WEEK 3":"b-week","MONTH 1":"b-mo","MONTH 2":"b-mo","MONTH 3":"b-mo","BEFORE 1ST RAISE":"b-now","BUILD FIRST":"b-cash","PHASE 2":"b-adv","MONTH 2 — ADVANCED":"b-adv"};
+function badge(u){return`<span class="badge ${BMAP[u]||"b-phase"}">${u}</span>`;}
+function pbtns(){return PH.map((p,i)=>`<button class="ph-btn ${S.ph===i?"on":""}" onclick="sp(${i})">${p.lb} · ${p.aum}</button>`).join("");}
+function dot(c,t){return`<div style="display:flex;gap:8px;margin-bottom:7px;align-items:flex-start"><div class="dot d${c}" style="margin-top:7px"></div><div style="font-size:13px;line-height:1.5;color:#cdd0d6">${t}</div></div>`;}
+function stepEl(s,i){return`<div class="step"><div class="sn">${i+1}</div><div style="font-size:13px;color:#9ba0a8;line-height:1.5">${s}</div></div>`;}
+
+// ─── RENDER TABS ──────────────────────────────────────────
+function tabBlueprint(){
+  const p=PH[S.ph];
+  const rm=[{t:"Day 90",a:"$0",pct:6,l:"First cash"},{t:"Month 9",a:"$3M",pct:20,l:"First deal"},{t:"Month 24",a:"$20M",pct:38,l:"Track record"},{t:"Month 36",a:"$75M",pct:54,l:"First fund"},{t:"Month 60",a:"$300M",pct:72,l:"Fund 2 + institutional"},{t:"Month 84",a:"$1B+",pct:90,l:"Platform"}].map(r=>`<div class="rm-row"><div class="rm-t">${r.t}</div><div class="rm-bar"><div class="rm-fill" style="width:${r.pct}%"></div></div><div class="rm-aum">${r.a}</div><div class="rm-l">${r.l}</div></div>`).join("");
+  const ms=p.ms.map((m,i)=>`<div style="display:flex;gap:10px;margin-bottom:8px;align-items:flex-start"><div style="min-width:22px;height:22px;border-radius:50%;background:rgba(59,130,246,.15);color:#60a5fa;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0">${i+1}</div><div style="font-size:13px;line-height:1.5;color:#cdd0d6">${m}</div></div>`).join("");
+  return`<div class="ph-row">${pbtns()}</div>
+<div class="card">
+<div class="lbl">${p.full} · ${p.tm} · ${p.aum}</div>
+<div style="font-size:18px;font-weight:600;margin-bottom:12px;letter-spacing:-.2px">${p.nm}</div>
+<div class="ibox blue"><div class="lbl" style="color:#60a5fa;margin-bottom:4px">Phase goal</div>${p.goal}</div>
+<div class="ibox muted"><div class="lbl" style="margin-bottom:4px">Mindset for this phase</div>${p.mind}</div>
+<div class="g2">
+<div><div class="lbl">Milestones</div>${ms}</div>
+<div>
+<div class="lbl">Income sources</div>${p.inc.map(i=>dot("g",i)).join("")}
+<div class="lbl" style="margin-top:12px">Risks to avoid</div>${p.risk.map(r=>dot("r",r)).join("")}
+</div></div>
+<div class="ibox green" style="margin-top:10px;margin-bottom:0"><div class="lbl" style="color:#86efac;margin-bottom:3px">Unlock to next phase</div>${p.unlock}</div>
+</div>
+<div class="card"><div class="lbl" style="margin-bottom:12px">AUM roadmap to $1B</div>${rm}</div>`;
+}
+
+function tabDaily(){
+  const p=PH[S.ph];
+  const done=p.daily.filter((_,i)=>S.cd[`${S.ph}_${i}`]).length;
+  return`<div class="ph-row">${PH.map((ph,i)=>`<button class="ph-btn ${S.ph===i?"on":""}" onclick="sp(${i})">${ph.lb}</button>`).join("")}</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<div style="font-size:12px;color:var(--t3)">Click tasks to check off. Syncs to all users instantly.</div>
+<div style="font-size:13px;color:var(--t2);font-family:'DM Mono',monospace">${done}/${p.daily.length}</div>
+</div>`+p.daily.map((t,i)=>{const k=`${S.ph}_${i}`;const d=S.cd[k];return`<div class="card hov ${d?"done-c":""}" onclick="td('${k}')">
+<div style="display:flex;gap:12px;align-items:flex-start">
+<div style="text-align:center;min-width:54px;flex-shrink:0">
+<div style="font-size:10px;color:var(--t3);margin-bottom:4px;font-family:'DM Mono',monospace">${t.t}</div>
+<div class="task-dot ${d?"on":""}">✓</div>
+</div>
+<div>
+<div style="font-size:14px;font-weight:500;margin-bottom:3px;${d?"text-decoration:line-through;color:var(--t3)":""}">${t.l}</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.5">${t.d}</div>
+</div></div></div>`;}).join("");
+}
+
+function tabBuild(){
+  const done=Object.values(S.cb).filter(Boolean).length;
+  return`<div class="stats">
+<div class="stat"><div class="stat-n" style="color:var(--green)">${done}</div><div class="stat-l">built of 16</div></div>
+<div class="stat"><div class="stat-n" style="color:var(--amber)">${16-done}</div><div class="stat-l">remaining</div></div>
+<div class="stat"><div class="stat-n">${Math.round(done/16*100)}%</div><div class="stat-l">complete</div></div>
+</div>`+BL.map(item=>{const d=S.cb[item.id];const x=S.xb[item.id];const locked=item.id===1||item.id===4;
+return`<div class="card ${d?"done-c":""}">
+<div style="display:flex;gap:12px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0;padding-top:2px">
+<div style="width:26px;height:26px;border-radius:50%;background:var(--bg4);color:var(--t3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:'DM Mono',monospace">${item.id}</div>
+<input type="checkbox" ${d?"checked":""} ${locked?"disabled":""} onchange="tb(${item.id})" onclick="event.stopPropagation()"/>
+</div>
+<div style="flex:1;min-width:0">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+<div style="font-size:14px;font-weight:500;${d?"text-decoration:line-through;color:var(--t3)":""}">${item.nm}</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap">${badge(item.urg)}<span class="badge b-phase">${item.ph}</span></div>
+</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.5;margin-bottom:8px">${item.wh}</div>
+${x?`<div class="lbl" style="margin-bottom:8px">Step-by-step</div>${item.st.map(stepEl).join("")}<div class="ibox green" style="margin-top:10px"><div class="lbl" style="color:#86efac;margin-bottom:3px">Unlocks</div>${item.un}</div><div style="font-size:11px;color:var(--t3);margin-top:6px;font-family:'DM Mono',monospace">Time: ${item.tm}</div>`:``}
+<button class="xbtn" onclick="xb(${item.id})">${x?"▲ hide steps":"▼ show step-by-step"}</button>
+</div></div></div>`;}).join("");
+}
+
+function tabAgents(){
+  const intro=`<div class="card" style="margin-bottom:12px">
+<div style="font-size:16px;font-weight:600;margin-bottom:10px">What an AI agent actually is</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px">A chatbot answers questions. An AI agent takes actions. An agent is Claude connected to tools — email, spreadsheets, phone systems — and given a goal it pursues automatically without you triggering it every time. You build it once. It runs 24/7 without your attention.</div>
+<div class="ibox amber"><div class="lbl" style="color:var(--amber);margin-bottom:4px">The no-code agent stack</div><div style="font-size:13px;line-height:1.6"><strong style="color:#fcd34d">Make.com</strong> = the brain that connects everything and runs logic · <strong style="color:#fcd34d">Claude API</strong> = the intelligence that reads, writes, and decides · <strong style="color:#fcd34d">Gmail / Sheets / FUB</strong> = the hands that take real actions · <strong style="color:#fcd34d">Retell AI</strong> = the voice that makes actual phone calls</div></div>
+<div style="font-size:13px;color:var(--t2);line-height:1.5">Build these 10 agents in order. Each eliminates hours of manual work permanently. By Month 6, your agent stack does the work of a full-time analyst and part-time cold caller — at near-zero marginal cost.</div>
+</div>`;
+  const items=AGENTS.map(ag=>{const x=S.xa[ag.id];return`<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<div style="display:flex;gap:10px;align-items:center">
+<div style="width:28px;height:28px;border-radius:8px;background:rgba(59,130,246,.15);color:#60a5fa;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:'DM Mono',monospace;flex-shrink:0">${ag.id}</div>
+<div style="font-size:15px;font-weight:500">${ag.nm}</div>
+</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap">${badge(ag.pr)}<span class="badge b-phase">${ag.ph}</span></div>
+</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px">${ag.what}</div>
+<div style="display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap">
+<div style="font-size:11px;color:var(--t3);font-family:'DM Mono',monospace">build: ${ag.build}</div>
+<div style="font-size:11px;color:var(--t3);font-family:'DM Mono',monospace">cost: ${ag.cost}</div>
+</div>
+${x?`<div class="lbl" style="margin-bottom:8px">Tools needed</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${ag.tools.map(t=>`<span style="font-size:11px;padding:3px 10px;border-radius:20px;background:var(--bg4);color:var(--t2);font-family:'DM Mono',monospace">${t}</span>`).join("")}</div>
+<div class="lbl" style="margin-bottom:8px">Step-by-step build</div>
+${ag.steps.map(stepEl).join("")}
+<div class="ibox green" style="margin-top:10px"><div class="lbl" style="color:#86efac;margin-bottom:3px">Unlocks</div>${ag.un}</div>`:""}
+<button class="xbtn" onclick="xa(${ag.id})">${x?"▲ hide build instructions":"▼ tools + step-by-step build"}</button>
+</div>`;}).join("");
+  return intro+items;
+}
+
+function tabTactics(){
+  const intro=`<div class="card" style="margin-bottom:12px">
+<div style="font-size:16px;font-weight:600;margin-bottom:4px">10 niche edge tactics</div>
+<div style="font-size:13px;color:var(--t2)">Real, legal, used by top operators. Almost no one at your level knows all of them.</div>
+</div>`;
+  const items=TC.map(t=>{const x=S.xt["t"+t.id];return`<div class="card">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+<div style="width:26px;height:26px;border-radius:50%;background:var(--amber-bg);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-family:'DM Mono',monospace;flex-shrink:0">${t.id}</div>
+<div style="font-size:14px;font-weight:500">${t.nm}</div>
+</div>
+<div class="ibox amber" style="margin-bottom:${x?10:0}px"><div class="lbl" style="color:var(--amber);margin-bottom:3px">Who doesn't know this</div>${t.edge}</div>
+${x?`<div class="lbl" style="margin-bottom:4px">Why it works</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px">${t.why}</div>
+<div class="lbl" style="margin-bottom:4px">How to use it</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px">${t.how}</div>
+<div class="lbl" style="margin-bottom:4px">When to deploy</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.5">${t.when}`:""}
+${x?"</div>":""}
+<button class="xbtn" onclick="xt('t${t.id}')">${x?"▲ collapse":"▼ full mechanics + how to use"}</button>
+</div>`;}).join("");
+  return intro+items;
+}
+
+function tabLearn(){
+  const intro=`<div class="card" style="margin-bottom:12px">
+<div style="font-size:16px;font-weight:600;margin-bottom:4px">10 skills that separate you</div>
+<div style="font-size:13px;color:var(--t2)">Each has a "niche edge" — the part most operators miss. That's where the real leverage lives.</div>
+</div>`;
+  const items=SK.map(s=>{const x=S.xt["s"+s.id];return`<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+<div style="display:flex;gap:10px;align-items:center">
+<div style="width:28px;height:28px;border-radius:8px;background:rgba(59,130,246,.15);color:#60a5fa;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:'DM Mono',monospace">${s.id}</div>
+<div style="font-size:15px;font-weight:500">${s.nm}</div>
+</div>
+<span style="font-size:11px;padding:3px 10px;border-radius:20px;background:var(--bg4);color:var(--t3);font-family:'DM Mono',monospace">${s.tm}</span>
+</div>
+<div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:10px">${s.why}</div>
+<div class="ibox amber"><div class="lbl" style="color:var(--amber);margin-bottom:3px">Niche edge — what most people miss</div>${s.edge}</div>
+${x?`<div class="lbl" style="margin-top:10px;margin-bottom:8px">Learning path</div>${s.steps.map(stepEl).join("")}`:""}
+<button class="xbtn" onclick="xt('s${s.id}')">${x?"▲ hide learning path":"▼ show learning path"}</button>
+</div>`;}).join("");
+  return intro+items;
+}
+
+function render(){
+  const c=document.getElementById("ct");
+  if(S.tab==="blueprint")c.innerHTML=tabBlueprint();
+  else if(S.tab==="daily")c.innerHTML=tabDaily();
+  else if(S.tab==="build")c.innerHTML=tabBuild();
+  else if(S.tab==="agents")c.innerHTML=tabAgents();
+  else if(S.tab==="tactics")c.innerHTML=tabTactics();
+  else c.innerHTML=tabLearn();
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded",()=>{
+  render();
+  initFB();
+});
+</script>
+</body>
+</html>
